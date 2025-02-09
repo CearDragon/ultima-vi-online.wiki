@@ -1,4 +1,6 @@
-# u6o protocol messages
+_Note:  This documentation was found in some files @CearDragun had found and forwarded along.  I've formatted them to markdown and cannot yet attest to their accuracy_
+
+---
 
 This lists my results (so far) of attempts to reverse engineer the u6o protocol messages. A pity they're liable to change. This information is useful in building a client (or server) for different platforms than just Windows. I've made my own skeleton client, proxy, and server to find most of these things out, although Galleon Dragon did provide the general message format and most of the type 2 message payload format.
 
