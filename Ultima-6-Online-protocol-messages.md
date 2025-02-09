@@ -35,7 +35,7 @@ Multibyte data is sent little-end first.
 | 8    | status text | server | things like the who_list etc., payload is the text to display |
 | 9    | request character name | client | see below |
 | 10   | return character name | server | see below |
-| 11   | next song to play | server | see also message 30. Payload is one byte[1](Songs) |
+| 11   | next song to play | server | see also message 30. Payload is one byte[1](https://github.com/CearDragon/ultima-vi-online/wiki/Ultima-6-Online-protocol-messages#songs) |
 | 12   | global talk request | client | payload has text to speak. 30-second wait enforced by both server and client to prevent spamming |
 | 13   | set multiple object number | client | a 2-byte word as payload: value of the 'shift' number. If the number entered is bigger than `0xffff`, `0xffff` is sent anyway. |
 | 14   | wind direction | server | payload is 1 byte, not sure if I understand how it works properly. Possible mapping: |
