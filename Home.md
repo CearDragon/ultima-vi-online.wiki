@@ -1,0 +1,90 @@
+# u6o protocol messages
+
+This lists my results (so far) of attempts to reverse engineer the u6o protocol messages. A pity they're liable to change. This information is useful in building a client (or server) for different platforms than just Windows. I've made my own skeleton client, proxy, and server to find most of these things out, although Galleon Dragon did provide the general message format and most of the type 2 message payload format.
+
+With the July 13th version, new messages have been introduced, and it looks like older messages have been changed too (pathfind message seems to be changed). I'll try to keep things updated to the new situation.
+
+_Last update: 2005-07-16_
+
+## General message format
+
+| # of bytes | Field    | Description |
+|------------|---------|-------------|
+| 4          | ID      | Currently this is 169/184/199/214 |
+| 2          | Checksum | 16-bit little-endian, taken over length, type, and data fields, just add all the individual values |
+| 2          | Length  | 16-bit little-endian, indicates how many more bytes are in the message |
+| 1          | Type    | See list of types |
+| x          | Data    | x is length-1 |
+
+Multibyte data is sent little-end first.
+
+## Message types
+
+| Type | Name | Sent By | Description |
+|------|------|---------|-------------|
+| 0    | unknown | ?       | never seen yet |
+| 1    | world update | server | see below (only partially decoded so far) |
+| 2    | special effect | server | most of the payload structure given by Galleon Dragon. See below. |
+| 3    | character update | server | see below for payload description |
+| 4    | cursor update | server | payload is a 16-bit object number to stick to cursor. Use `0xFFFF` to clear |
+| 5    | key-event | client | see below |
+| 6    | local talk request | client | payload has text to speak. Sender doesn't have to quote anymore but must strip nasty characters (at least `\` and `@`). `/me` at the start means 'don't quote the text' |
+| 7    | talk to location | client | 2 times 2 bytes for x, y coordinates, then text to speak |
+| 8    | status text | server | things like the who_list etc., payload is the text to display |
+| 9    | request character name | client | see below |
+| 10   | return character name | server | see below |
+| 11   | next song to play | server | see also message 30. Payload is one byte[1](Songs) |
+| 12   | global talk request | client | payload has text to speak. 30-second wait enforced by both server and client to prevent spamming |
+| 13   | set multiple object number | client | a 2-byte word as payload: value of the 'shift' number. If the number entered is bigger than `0xffff`, `0xffff` is sent anyway. |
+| 14   | wind direction | server | payload is 1 byte, not sure if I understand how it works properly. Possible mapping: |
+| 15   | Attack mode on | client | no payload, server to send numbers for monsters (next update will be with attack numbers) |
+| 16   | Attack target | client | 1-byte payload: target to attack. `payload=0` if `1` is pressed, `1` if `2` was pressed, etc. |
+| 17   | Attack mode cancelled | client | |
+| 18   | unknown | client? | sending it to the client doesn't do anything noticeable |
+| 19   | display 'typing' request | client | no payload |
+| 20   | don't display 'typing' request | client | no payload |
+| 21   | Pathfind request to location | client | since new version uses absolute coordinates |
+| 22   | Start end-game sequence | server | plays endgame sequence. May need to `JUMP 908,841` first to see all the action. Works once per client run. |
+| 23   | You're casting a staff spell, select target please | server | payload: 1 word, number of spell that will be cast |
+| 24   | Start playing (keyboard displayed) | server | payload: 1 byte |
+| 25   | key down | client | payload: 1 byte per key pressed, key mapping not yet 100% understood |
+| 26   | key up | client | payload: 1 byte per key released |
+| 27   | play note | server | payload: 1 byte instrument and 1 byte per note number |
+| 28   | end note | server | payload: 1 byte instrument and 1 byte per note number |
+| 29   | end playing | server | no payload |
+| 30   | play effect/song | server | payload: 3 bytes |
+| 250  | piss-off message | server | payload: |
+| 251  | keepalive request | client | no payload |
+| 252  | Remove from party | server | 1 byte party member slot of character to remove/kill |
+| 253  | Nice quit | server | no payload; like when going to sleep at the inn |
+| 254  | Incorrect Version, please download new version | server | no payload. Client will quit |
+| 255  | connection request | client | sent after choice is made from main menu, not immediately on connecting. See below for format |
+
+---
+
+
+## Type 0: Unknown
+_Not yet seen._
+
+## Type 1: World Update Message
+Galleon Dragon mentioned that "object messages" have the time as a float somewhere. The payload structure is as follows:
+
+| # of bytes | Field | Description |
+|------------|-------|-------------|
+| 4 | time | 4-byte float indicating hours since some arbitrary day's midnight |
+| 2 | map X coordinate | coordinate of top left corner of the screen |
+| 2 | map Y coordinate | same as above |
+| x | mask | the bytes here indicate which parts of the map are 'visible' or 'masked off' |
+| x | unknown | part of it is a 16-bit count, skip-tiles, obj-nr, frame, etc. |
+
+---
+
+## Songs
+ - 0: U6-BOOT.MID
+ - 1: U6-BRIT.MID
+ - 2: U6-CREAT.MID
+ - 3: U6-DUNG.MID
+ - 4: U6-END.MID 5: U6-FORES.MID 6: U6-GARG.MID
+ - 7: U6-HORNP.MID
+ - 8: U6-INTRO.MID
+ - 9: U6-MELEE.MID 10: U6-STONE.MID 11: U6-THEME.MID
