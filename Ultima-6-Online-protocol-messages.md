@@ -68,7 +68,7 @@ Multibyte data is sent little-end first.
 | 254  | Incorrect Version, please download new version | server | no payload. Client will quit |
 | 255  | connection request | client | sent after choice is made from main menu, not immediately on connecting. See below for format |
 
-## Host Message Types
+### Host Message Types
 
 | Type | Name | Sent By | Description |
 |------|------|---------|-------------|
@@ -92,7 +92,7 @@ Multibyte data is sent little-end first.
 | 254  | Incorrect Version, please download new version | server | no payload. Client will quit |
 
 
-## Client Message Types
+### Client Message Types
 | Type | Name | Sent By | Description |
 |------|------|---------|-------------|
 | 0    | unknown | ?       | never seen yet |
