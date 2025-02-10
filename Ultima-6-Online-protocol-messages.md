@@ -114,4 +114,4 @@ Multibyte data is sent little-end first.
 | 251  | keepalive request | client | no payload |
 | 255  | connection request | client | sent after choice is made from main menu, not immediately on connecting. See below for format |
 
-For additional information on Message Types, please see the [detailed list]()
+For additional information on Message Types, please see the [detailed list](https://github.com/CearDragon/ultima-vi-online/wiki/Protocol-Message-Types)
